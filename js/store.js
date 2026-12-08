@@ -57,6 +57,7 @@ const Store = (() => {
     showBookmarks: true,
     bmBg: '#000000',
     bmTr: 75,
+    quickDrag: true,      // arrastrar iconos con mouse sin entrar al modo edición
     longPress: true,      // mantener presionado un icono entra al modo edición
     wiggle: true,
     // Extras: vienen apagados para que la página quede simple.

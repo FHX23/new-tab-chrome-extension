@@ -485,6 +485,12 @@
   "editMode": {
     "message": "Edit mode"
   },
+  "quickDrag": {
+    "message": "Drag icons without entering edit mode"
+  },
+  "quickDragTip": {
+    "message": "On: move icons and create folders with the mouse anytime. Off: icons can only be moved while in edit mode."
+  },
   "longPress": {
     "message": "Press and hold an icon to edit"
   },

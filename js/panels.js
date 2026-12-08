@@ -161,7 +161,11 @@ function updatePreview() {
     : url ? favImg(normUrl(url), 64, false) : '');
 }
 
-editF.url.addEventListener('change', updatePreview);
+editF.url.addEventListener('change', () => {
+  const url = editF.url.value.trim();
+  if (url) clearFavCache(normUrl(url));
+  updatePreview();
+});
 editF.glyph.addEventListener('input', updatePreview);
 editF.shape.addEventListener('change', () => { syncEditHint(); updatePreview(); });
 editF.tileGlass.addEventListener('change', () => { syncEditHint(); updatePreview(); });
@@ -200,13 +204,27 @@ $('#iconFile').addEventListener('change', async e => {
   pendingIcon = await fileToIcon(file);
   updatePreview();
 });
-$('#iconReset').addEventListener('click', () => { pendingIcon = null; editF.glyph.value = ''; updatePreview(); });
+$('#iconReset').addEventListener('click', () => {
+  pendingIcon = null;
+  editF.glyph.value = '';
+  const url = editF.url.value.trim();
+  if (url) clearFavCache(normUrl(url));
+  updatePreview();
+});
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-close]');
+  if (btn) btn.closest('dialog')?.close('cancel');
+});
 
 $('#editForm').addEventListener('submit', e => {
-  if (e.submitter?.value !== 'ok') return;
+  if (e.submitter && e.submitter.value !== 'ok') return;
   const [w, h] = editF.size.value.split('x').map(Number);
   const data = { title: editF.title.value.trim(), w, h };
-  if (editType === 'link') data.url = normUrl(editF.url.value);
+  if (editType === 'link') {
+    data.url = normUrl(editF.url.value);
+    clearFavCache(data.url);
+  }
 
   let item;
   if (editId) {
@@ -306,8 +324,7 @@ $('#pageDlg').addEventListener('close', () => {
   const p = state.pages[current];
   if (p) $$('#track > .page')[current]?.style.setProperty('--pos-y', String(clampInt(pageCfg(p).gridY, 0, 100)));
 });
-$('#pageForm').addEventListener('submit', async e => {
-  const v = e.submitter?.value;
+async function savePage(v) {
   if (v !== 'ok' && v !== 'all') { pendingPageBg = null; return; }
   const d = pageDraft(), p = state.pages[current];
   if (pendingPageBg?.blob) {
@@ -334,6 +351,15 @@ $('#pageForm').addEventListener('submit', async e => {
   else delete p.name;
   markStyleCustom();
   commit();
+}
+
+$('#pageForm').addEventListener('submit', e => {
+  savePage(e.submitter ? e.submitter.value : 'ok');
+});
+$('#pageApplyAll').addEventListener('click', () => {
+  if (!$('#pageForm').reportValidity()) return;
+  $('#pageDlg').close('all');
+  savePage('all');
 });
 
 $('#pageBgFile').addEventListener('change', async e => {
@@ -568,7 +594,7 @@ function onSetting(e) {
   if (tg.name === 'bgEvery') scheduleBgRotation();
   if (tg.name === 'showBookmarks' && v) refreshBookmarks();
   if (tg.name === 'folderStyle' && $('#folderDlg').open) $('#folderDlg').close();
-  if (['xPages', 'xWidgets', 'clock24'].includes(tg.name)) commit(true);
+  if (['xPages', 'xWidgets', 'clock24', 'quickDrag'].includes(tg.name)) commit(true);
   else commit(structural);
   syncNotes();
 }

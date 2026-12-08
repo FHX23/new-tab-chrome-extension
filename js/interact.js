@@ -161,6 +161,7 @@ let suppressClick = false;
 let pressUsed = false;
 let edgeTimer = null;
 const DRAG_START = 6;     // px de movimiento para empezar a arrastrar
+const QUICK_DRAG_START = 10; // px fuera de edición (evita arrastres al hacer clic rápido)
 const LONG_PRESS = 450;   // ms para entrar al modo edición manteniendo presionado
 
 document.addEventListener('pointerdown', e => {
@@ -169,7 +170,7 @@ document.addEventListener('pointerdown', e => {
   const node = e.target.closest('.item');
   const bm = e.target.closest('a.bm');
   if (!node && !(bm && editing)) return;
-  press = { x: e.clientX, y: e.clientY, pointer: e.pointerId, node, bm, el: node || bm };
+  press = { x: e.clientX, y: e.clientY, pointer: e.pointerId, type: e.pointerType, node, bm, el: node || bm };
   if (!editing && node && state.settings.longPress) {
     press.timer = setTimeout(() => {
       if (!press) return;
@@ -200,9 +201,11 @@ document.addEventListener('pointermove', e => {
     return;
   }
   if (!press || e.pointerId !== press.pointer) return;
-  if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_START) return;
+  const quick = !editing && !!press.node && press.type !== 'touch' && (state.settings.quickDrag ?? true);
+  const threshold = quick ? QUICK_DRAG_START : DRAG_START;
+  if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < threshold) return;
   clearTimeout(press.timer);
-  if (!editing) { press = null; return; } // fuera del modo edición, moverse no arrastra
+  if (!editing && !quick) { press = null; return; } // fuera del modo edición (o táctil), moverse no arrastra
   beginDrag(e.clientX, e.clientY);
 });
 
@@ -246,6 +249,7 @@ function beginDrag(x, y) {
   };
   p.el.classList.add('dragging');
   document.body.classList.add('dragging-active');
+  getSelection?.()?.removeAllRanges?.();
   closeMenus();
   moveDrag(x, y);
 }
@@ -517,7 +521,9 @@ function cancelDrag() {
 // ---------- soltar enlaces desde otras ventanas o desde la barra de marcadores ----------
 let selfDrag = false;
 document.addEventListener('dragstart', e => {
-  if (editing && e.target.closest?.('.item, a.bm, img')) return e.preventDefault(); // en edición arrastramos nosotros
+  const canQuick = state.settings.quickDrag ?? true;
+  if ((editing || canQuick) && e.target.closest?.('.item, img')) return e.preventDefault(); // arrastramos nosotros
+  if (editing && e.target.closest?.('a.bm')) return e.preventDefault();
   selfDrag = !!e.target.closest?.('.item');                                      // no duplicar nuestros propios iconos
 });
 document.addEventListener('dragend', () => { selfDrag = false; });

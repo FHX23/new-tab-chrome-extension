@@ -484,6 +484,7 @@ html.has-bg .label, html.page-bg .label {
   white-space: nowrap;
   text-overflow: ellipsis;
   text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  user-select: none;
 }
 .no-labels .label { display: none; }
 
@@ -895,6 +896,8 @@ html.has-bg .label, html.page-bg .label {
 
 /* arrastre */
 .dragging { opacity: .25; }
+.dragging-active { user-select: none; cursor: grabbing; }
+.dragging-active .widget-ui { pointer-events: none; }
 .drag-ghost {
   position: fixed;
   inset: auto;

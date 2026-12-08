@@ -1042,7 +1042,7 @@ function openQuickEventPrompt(it) {
 }
 
 $('#qevForm')?.addEventListener('submit', e => {
-  if (e.submitter?.value !== 'ok') return;
+  if (e.submitter && e.submitter.value !== 'ok') return;
   const it = locate(qevTargetId)?.item;
   if (!it) return;
   const f = e.currentTarget.elements;
@@ -1546,7 +1546,7 @@ function cfgField(kind, f) {
 }
 
 $('#wcfgForm').addEventListener('submit', e => {
-  if (e.submitter?.value !== 'ok') return;
+  if (e.submitter && e.submitter.value !== 'ok') return;
   const it = locate(cfgId)?.item;
   if (!it) return;
   if (cfgDraft.zones) {

@@ -485,6 +485,12 @@
   "editMode": {
     "message": "Modo edición"
   },
+  "quickDrag": {
+    "message": "Arrastrar iconos sin entrar a modo edición"
+  },
+  "quickDragTip": {
+    "message": "Encendido: puedes mover iconos y crear carpetas con el mouse en cualquier momento. Apagado: solo se mueven dentro del modo edición."
+  },
   "longPress": {
     "message": "Mantener presionado un icono para editar"
   },

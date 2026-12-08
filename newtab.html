@@ -135,8 +135,8 @@
     </div>
     <small class="hint" id="shapeHint" data-i18n="shapeOwnHint" hidden></small>
     <div class="actions">
-      <button value="cancel" formnovalidate class="btn" data-i18n="cancel"></button>
-      <button value="ok" class="btn primary" data-i18n="save"></button>
+      <button type="button" class="btn" data-close data-i18n="cancel"></button>
+      <button type="submit" value="ok" class="btn primary" data-i18n="save"></button>
     </div>
   </form>
 </dialog>
@@ -168,8 +168,8 @@
     <h2 id="wcfgTitle"></h2>
     <div id="wcfgFields" class="stack"></div>
     <div class="actions">
-      <button value="cancel" formnovalidate class="btn" data-i18n="cancel"></button>
-      <button value="ok" class="btn primary" data-i18n="save"></button>
+      <button type="button" class="btn" data-close data-i18n="cancel"></button>
+      <button type="submit" value="ok" class="btn primary" data-i18n="save"></button>
     </div>
   </form>
 </dialog>
@@ -217,10 +217,10 @@
     <div id="pagePreview" class="ppreview"></div>
     <p class="hint" id="pageInfo"></p>
     <div class="actions">
-      <button value="all" class="btn" data-i18n="applyAll" data-i18n-title="applyAllTip"></button>
+      <button type="button" id="pageApplyAll" class="btn" data-i18n="applyAll" data-i18n-title="applyAllTip"></button>
       <span class="spacer-flex"></span>
-      <button value="cancel" formnovalidate class="btn" data-i18n="cancel"></button>
-      <button value="ok" class="btn primary" data-i18n="save"></button>
+      <button type="button" class="btn" data-close data-i18n="cancel"></button>
+      <button type="submit" value="ok" class="btn primary" data-i18n="save"></button>
     </div>
   </form>
 </dialog>
@@ -244,8 +244,8 @@
     <label><span data-i18n="gCalQuickPromptTime"></span><input name="time" type="time" value="15:00" required></label>
     <label><span data-i18n="gCalQuickPromptUrl"></span><input name="url" type="url" placeholder="https://meet.google.com/..."></label>
     <div class="actions">
-      <button value="cancel" formnovalidate class="btn" data-i18n="cancel"></button>
-      <button value="ok" class="btn primary" data-i18n="save"></button>
+      <button type="button" class="btn" data-close data-i18n="cancel"></button>
+      <button type="submit" value="ok" class="btn primary" data-i18n="save"></button>
     </div>
   </form>
 </dialog>
@@ -497,6 +497,10 @@
         <div class="s-section">
           <b class="s-sec-title" data-i18n="editMode"></b>
           <div class="s-rows">
+            <label class="s-switch-row">
+              <span class="s-sw-txt"><b data-i18n="quickDrag"></b><small data-i18n="quickDragTip"></small></span>
+              <input name="quickDrag" type="checkbox" class="s-switch">
+            </label>
             <label class="s-switch-row">
               <span class="s-sw-txt"><b data-i18n="longPress"></b><small data-i18n="longPressTip"></small></span>
               <input name="longPress" type="checkbox" class="s-switch">

@@ -365,18 +365,62 @@ const defaultFavHash = size => defaultHash[size] ||= new Promise(res => {
   img.src = faviconUrl('https://generic-favicon.invalid/', size);
 });
 
-async function checkGeneric(img, host, size) {
+const originUrl = url => { try { return new URL(url).origin + '/'; } catch { return url; } };
+
+function clearFavCache(url) {
+  const host = hostOf(url);
+  if (generic[host]) { delete generic[host]; saveGeneric(); }
+  if (favOk[host]) { delete favOk[host]; saveFavOk(); }
+}
+
+async function checkGeneric(img, url, host, size, mini = false) {
   const mine = pixelHash(img);
-  if (mine !== await defaultFavHash(size)) {
+  const def = await defaultFavHash(size);
+  if (def == null || mine !== def) {
     if (generic[host]) { delete generic[host]; saveGeneric(); }
-    favOk[host] = Date.now();
-    saveFavOk();
+    if (!img.dataset.triedOrigin) {
+      favOk[host] = Date.now();
+      saveFavOk();
+    }
+    return;
+  }
+  const orig = originUrl(url);
+  if (!img.dataset.triedOrigin && orig && orig !== url) {
+    img.dataset.triedOrigin = '1';
+    img.addEventListener('load', () => checkGeneric(img, orig, host, size, mini), { once: true });
+    img.src = faviconUrl(orig, size);
     return;
   }
   if (favOk[host]) { delete favOk[host]; saveFavOk(); }
   generic[host] = Date.now();
   saveGeneric();
-  if (img.isConnected) img.replaceWith(letterFor(host));
+  if (img.isConnected) img.replaceWith(letterFor(host, mini));
+}
+
+function probeFavicon(placeholder, url, host, size, mini = false) {
+  const probe = new Image();
+  const onLoad = async () => {
+    const def = await defaultFavHash(size);
+    if (def == null || pixelHash(probe) !== def) {
+      if (generic[host]) { delete generic[host]; saveGeneric(); }
+      if (!probe.dataset.triedOrigin) {
+        favOk[host] = Date.now();
+        saveFavOk();
+      }
+      if (placeholder.isConnected) {
+        placeholder.replaceWith(el('img', { src: probe.src, alt: '', draggable: 'false', decoding: 'async' }));
+      }
+      return;
+    }
+    const orig = originUrl(url);
+    if (!probe.dataset.triedOrigin && orig && orig !== url) {
+      probe.dataset.triedOrigin = '1';
+      probe.addEventListener('load', onLoad, { once: true });
+      probe.src = faviconUrl(orig, size);
+    }
+  };
+  probe.addEventListener('load', onLoad, { once: true });
+  probe.src = faviconUrl(url, size);
 }
 
 function letterFor(host, mini = false) {
@@ -384,11 +428,16 @@ function letterFor(host, mini = false) {
   return el('span', { class: mini ? 'letter mini-letter' : 'letter', style: { color: `hsl(${hashStr(host) % 360} 70% 70%)` } }, name[0].toUpperCase());
 }
 
-function favImg(url, size, lazy) {
+function favImg(url, size, lazy, mini = false) {
   const host = hostOf(url);
-  if (isGeneric(host)) return letterFor(host);
-  const img = el('img', { src: faviconUrl(url, size), alt: '', draggable: 'false', decoding: 'async', loading: lazy ? 'lazy' : null });
-  if (!isFavOk(host)) img.addEventListener('load', () => checkGeneric(img, host, size), { once: true });
+  if (isGeneric(host)) {
+    const ph = letterFor(host, mini);
+    if (!lazy) probeFavicon(ph, url, host, size, mini);
+    return ph;
+  }
+  const img = el('img', { alt: '', draggable: 'false', decoding: 'async', loading: lazy ? 'lazy' : null });
+  if (!isFavOk(host)) img.addEventListener('load', () => checkGeneric(img, url, host, size, mini), { once: true });
+  img.src = faviconUrl(url, size);
   return img;
 }
 
@@ -632,7 +681,7 @@ function renderItem(it, { inFolder, layout, lazy, w = 1, h = 1 }) {
     class: `item ${it.type} w${w} h${h}${it.kind ? ' kind-' + it.kind : ''}`,
     href: isLink ? it.url : null,
     title: isLink ? `${it.title || ''}\n${it.url}`.trim() : (it.title || null),
-    draggable: editing ? 'false' : null,
+    draggable: (editing || (state.settings.quickDrag ?? true)) ? 'false' : null,
     dataset: { id: it.id },
   });
   applyItemLook(node, it);
@@ -682,9 +731,7 @@ function iconFor(it, max, lazy, size = 64) {
     return el('div', { class: `mini${max > 4 ? ' big' : ''}` }, it.items.slice(0, max).map(c => {
       if (c.icon) return el('img', { src: c.icon, alt: '', draggable: 'false', decoding: 'async' });
       if (c.glyph) return el('span', { class: 'mini-glyph' }, c.glyph);
-      const host = hostOf(c.url);
-      return isGeneric(host) ? letterFor(host, true)
-        : el('img', { src: faviconUrl(c.url, 32), alt: '', draggable: 'false', decoding: 'async', loading: lazy ? 'lazy' : null });
+      return favImg(c.url, 32, lazy, true);
     }));
   }
   if (it.icon) return el('img', { src: it.icon, alt: '', class: 'custom', draggable: 'false', decoding: 'async' });

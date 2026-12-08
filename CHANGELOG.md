@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones 0.x = preliminares.
 
+## [1.0.2] – 2026-12-07
+### Corregido
+- **Recuperación automática de favicons (por ejemplo Gmail):** si Chrome devuelve inicialmente el icono genérico para una URL con subruta (como `https://mail.google.com/mail/u/0/`), la extensión intenta automáticamente con el dominio raíz (`https://mail.google.com/`), vuelve a comprobar silenciosamente la caché local de Chrome para reemplazar la inicial apenas el favicon exista (sin esperar 24 horas) y limpia la caché del dominio al pulsar *«Usar el del sitio»*, editar la URL o guardar el acceso.
+
+## [1.0.1] – 2026-12-01
+### Agregado
+- **Arrastre directo con mouse sin entrar a modo edición (`quickDrag`):** ahora puedes mover iconos, intercambiarlos, crear carpetas o cambiarlos de pantalla arrastrándolos directamente en cualquier momento (con umbral de `10 px` para evitar arrastres accidentales al hacer clic rápido), bloqueando la tarjeta de arrastre nativo de Chrome. En pantalla táctil se conserva mantener presionado para entrar a edición.
+- **Interruptor opcional en Ajustes → Modo edición:** *«Arrastrar iconos sin entrar a modo edición»* (encendido por defecto) para quienes prefieran bloquear su diseño fuera del modo edición.
+
+### Corregido
+- **Guardar con `Enter` en diálogos (`#editDlg`, `#wcfgDlg`, `#pageDlg` y `#qevDlg`):** al pulsar `Enter` dentro de los campos (por ejemplo al crear o editar un enlace), ahora se guarda correctamente en lugar de activar el botón *Cancelar*.
+
 ## [1.0.0] – 2026-11-26
 ### Agregado
 - **Ajustes rediseñados con barra lateral nativa (`#settingsDlg`):** nueva interfaz de 2 columnas con navegación vertical por grupos (*Apariencia*, *Control e integraciones*, *Datos* y *Apoyar*), soporte de teclado (`↑`/`↓`), encabezados limpios, filas con interruptores nativos en CSS puro y separación clara de zona de peligro.
@@ -98,6 +110,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Primera versión: nueva pestaña con buscador, accesos ilimitados en varias pantallas, tamaños, carpetas,
   arrastrar y soltar, y ajustes de colores y fondo.
 
+[1.0.2]: https://github.com/FHX23/new-tab-chrome-extension/releases/tag/v1.0.2
+[1.0.1]: https://github.com/FHX23/new-tab-chrome-extension/releases/tag/v1.0.1
 [1.0.0]: https://github.com/FHX23/new-tab-chrome-extension/releases/tag/v1.0.0
 [0.5.0]: https://github.com/FHX23/new-tab-chrome-extension/releases/tag/v0.5.0
 [0.4.0]: https://github.com/FHX23/new-tab-chrome-extension/releases/tag/v0.4.0
